@@ -25,3 +25,31 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## CycleTrack App
+
+A bike ride tracking app for daily cyclists. Features:
+- Ride tracking with live GPS simulation on Leaflet map
+- Ride history and summaries
+- Bike garage with mileage tracking per bike
+- Dashboard with total distance, saddle time, avg speed, calories burned
+- Weekly activity chart (Recharts)
+- Personal records (longest ride, fastest speed, most calories)
+- Stats analytics page
+
+### Artifact
+- `artifacts/cycletrack` — React + Vite frontend served at `/`
+- `artifacts/api-server` — Express 5 backend served at `/api`
+
+### Database Tables
+- `bikes` — bike registry with mileage tracking
+- `rides` — ride records with GPS route points (JSONB)
+
+### API Routes
+- `GET/POST /api/bikes` — list/create bikes
+- `GET/PUT/DELETE /api/bikes/:id` — bike CRUD
+- `GET/POST /api/rides` — list/create rides
+- `GET/PUT/DELETE /api/rides/:id` — ride CRUD
+- `GET /api/stats/dashboard` — dashboard summary
+- `GET /api/stats/weekly` — 7-day ride stats
+- `GET /api/stats/personal-records` — personal bests

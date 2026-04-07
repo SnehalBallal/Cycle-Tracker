@@ -3,13 +3,19 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CycleTrack - Bike Ride Tracker API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: rides
+    description: Ride tracking operations
+  - name: bikes
+    description: Bike management operations
+  - name: stats
+    description: Statistics and analytics
 paths:
   /healthz:
     get:
@@ -24,6 +30,244 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /bikes:
+    get:
+      operationId: listBikes
+      tags: [bikes]
+      summary: List all bikes
+      responses:
+        "200":
+          description: List of bikes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bike"
+    post:
+      operationId: createBike
+      tags: [bikes]
+      summary: Create a new bike
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBikeBody"
+      responses:
+        "201":
+          description: Bike created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bike"
+
+  /bikes/{id}:
+    get:
+      operationId: getBike
+      tags: [bikes]
+      summary: Get a bike by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Bike details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bike"
+        "404":
+          description: Not found
+    put:
+      operationId: updateBike
+      tags: [bikes]
+      summary: Update a bike
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBikeBody"
+      responses:
+        "200":
+          description: Bike updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bike"
+    delete:
+      operationId: deleteBike
+      tags: [bikes]
+      summary: Delete a bike
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /rides:
+    get:
+      operationId: listRides
+      tags: [rides]
+      summary: List all rides
+      parameters:
+        - name: bikeId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of rides
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ride"
+    post:
+      operationId: createRide
+      tags: [rides]
+      summary: Create/start a new ride
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRideBody"
+      responses:
+        "201":
+          description: Ride created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ride"
+
+  /rides/{id}:
+    get:
+      operationId: getRide
+      tags: [rides]
+      summary: Get a ride by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Ride details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ride"
+        "404":
+          description: Not found
+    put:
+      operationId: updateRide
+      tags: [rides]
+      summary: Update/finish a ride
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRideBody"
+      responses:
+        "200":
+          description: Ride updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ride"
+    delete:
+      operationId: deleteRide
+      tags: [rides]
+      summary: Delete a ride
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /stats/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [stats]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /stats/weekly:
+    get:
+      operationId: getWeeklyStats
+      tags: [stats]
+      summary: Get weekly ride stats for the last 7 days
+      responses:
+        "200":
+          description: Weekly stats per day
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DayStats"
+
+  /stats/personal-records:
+    get:
+      operationId: getPersonalRecords
+      tags: [stats]
+      summary: Get personal records (longest ride, fastest speed, etc.)
+      responses:
+        "200":
+          description: Personal records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonalRecords"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +278,272 @@ components:
       required:
         - status
 
+    Bike:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [road, mountain, hybrid, electric, gravel]
+        color:
+          type: string
+        totalDistanceKm:
+          type: number
+          format: float
+        purchaseDate:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - type
+        - color
+        - totalDistanceKm
+        - createdAt
+
+    CreateBikeBody:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [road, mountain, hybrid, electric, gravel]
+        color:
+          type: string
+        purchaseDate:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required:
+        - name
+        - type
+        - color
+
+    Ride:
+      type: object
+      properties:
+        id:
+          type: integer
+        bikeId:
+          type: integer
+          nullable: true
+        bikeName:
+          type: string
+          nullable: true
+        title:
+          type: string
+        status:
+          type: string
+          enum: [active, completed, paused]
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        durationSeconds:
+          type: integer
+          nullable: true
+        distanceKm:
+          type: number
+          format: float
+          nullable: true
+        avgSpeedKmh:
+          type: number
+          format: float
+          nullable: true
+        maxSpeedKmh:
+          type: number
+          format: float
+          nullable: true
+        elevationGainM:
+          type: number
+          format: float
+          nullable: true
+        caloriesBurned:
+          type: integer
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        routePoints:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoutePoint"
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - status
+        - startedAt
+        - createdAt
+
+    RoutePoint:
+      type: object
+      properties:
+        lat:
+          type: number
+          format: float
+        lng:
+          type: number
+          format: float
+        timestamp:
+          type: string
+          format: date-time
+        speedKmh:
+          type: number
+          format: float
+          nullable: true
+      required:
+        - lat
+        - lng
+        - timestamp
+
+    CreateRideBody:
+      type: object
+      properties:
+        bikeId:
+          type: integer
+          nullable: true
+        title:
+          type: string
+        notes:
+          type: string
+          nullable: true
+      required:
+        - title
+
+    UpdateRideBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [active, completed, paused]
+        finishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        durationSeconds:
+          type: integer
+          nullable: true
+        distanceKm:
+          type: number
+          format: float
+          nullable: true
+        avgSpeedKmh:
+          type: number
+          format: float
+          nullable: true
+        maxSpeedKmh:
+          type: number
+          format: float
+          nullable: true
+        elevationGainM:
+          type: number
+          format: float
+          nullable: true
+        caloriesBurned:
+          type: integer
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        routePoints:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoutePoint"
+          nullable: true
+
+    DashboardStats:
+      type: object
+      properties:
+        totalRides:
+          type: integer
+        totalDistanceKm:
+          type: number
+          format: float
+        totalDurationSeconds:
+          type: integer
+        totalCaloriesBurned:
+          type: integer
+        avgSpeedKmh:
+          type: number
+          format: float
+        thisWeekDistanceKm:
+          type: number
+          format: float
+        thisWeekRides:
+          type: integer
+        activeBikes:
+          type: integer
+      required:
+        - totalRides
+        - totalDistanceKm
+        - totalDurationSeconds
+        - totalCaloriesBurned
+        - avgSpeedKmh
+        - thisWeekDistanceKm
+        - thisWeekRides
+        - activeBikes
+
+    DayStats:
+      type: object
+      properties:
+        date:
+          type: string
+        distanceKm:
+          type: number
+          format: float
+        rides:
+          type: integer
+        durationSeconds:
+          type: integer
+      required:
+        - date
+        - distanceKm
+        - rides
+        - durationSeconds
+
+    PersonalRecords:
+      type: object
+      properties:
+        longestRideKm:
+          type: number
+          format: float
+          nullable: true
+        fastestSpeedKmh:
+          type: number
+          format: float
+          nullable: true
+        longestDurationSeconds:
+          type: integer
+          nullable: true
+        mostCaloriesInRide:
+          type: integer
+          nullable: true
+        bestWeekDistanceKm:
+          type: number
+          format: float
+          nullable: true
+      required:
+        - longestRideKm
+        - fastestSpeedKmh
+        - longestDurationSeconds
+        - mostCaloriesInRide
+        - bestWeekDistanceKm
